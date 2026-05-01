@@ -1,0 +1,19 @@
+{
+    "name": "SiegeBreaker.UI",
+    "rootNamespace": "SiegeBreaker.UI",
+    "references": [
+        "SiegeBreaker.Core",
+        "SiegeBreaker.Data",
+        "SiegeBreaker.Gameplay",
+        "SiegeBreaker.Systems"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
