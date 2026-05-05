@@ -79,5 +79,15 @@ namespace SiegeBreaker.Data.Tests
             Assert.IsFalse(ok);
             StringAssert.Contains("attack_interval", error);
         }
+
+        [Test]
+        public void TryParse_NumericStringAsEnum_Fails()
+        {
+            string[] bad = (string[])ValidRow.Clone();
+            bad[2] = "99"; // race 컬럼에 정의되지 않은 정수
+            bool ok = UnitCsvRow.TryParse(bad, rowNumber: 2, out _, out string error);
+            Assert.IsFalse(ok, $"Expected fail but parser accepted '99' as RaceType. Got: {(ok ? "no error" : error)}");
+            StringAssert.Contains("race", error);
+        }
     }
 }

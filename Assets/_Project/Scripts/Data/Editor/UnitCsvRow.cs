@@ -49,19 +49,19 @@ namespace SiegeBreaker.Data.Editor
             row.displayName = cells[1];
 
             // enums
-            if (!Enum.TryParse(cells[2], out RaceType race))
+            if (!Enum.TryParse(cells[2], out RaceType race) || !Enum.IsDefined(typeof(RaceType), race))
             { error = $"Row {rowNumber}: race가 알려지지 않은 값: '{cells[2]}'"; return false; }
             row.race = race;
 
-            if (!Enum.TryParse(cells[3], out JobType job))
+            if (!Enum.TryParse(cells[3], out JobType job) || !Enum.IsDefined(typeof(JobType), job))
             { error = $"Row {rowNumber}: job가 알려지지 않은 값: '{cells[3]}'"; return false; }
             row.job = job;
 
-            if (!Enum.TryParse(cells[4], out TargetPriority tp))
+            if (!Enum.TryParse(cells[4], out TargetPriority tp) || !Enum.IsDefined(typeof(TargetPriority), tp))
             { error = $"Row {rowNumber}: target_priority가 알려지지 않은 값: '{cells[4]}'"; return false; }
             row.targetPriority = tp;
 
-            if (!Enum.TryParse(cells[5], out AttackPattern ap))
+            if (!Enum.TryParse(cells[5], out AttackPattern ap) || !Enum.IsDefined(typeof(AttackPattern), ap))
             { error = $"Row {rowNumber}: attack_pattern가 알려지지 않은 값: '{cells[5]}'"; return false; }
             row.attackPattern = ap;
 
