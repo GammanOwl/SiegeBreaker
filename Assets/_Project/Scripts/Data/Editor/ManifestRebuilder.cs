@@ -9,6 +9,8 @@ namespace SiegeBreaker.Data.Editor
         public static void RebuildUnits(DataManifest manifest, string unitsFolder)
         {
             if (manifest == null) throw new System.ArgumentNullException(nameof(manifest));
+            if (string.IsNullOrEmpty(unitsFolder))
+                throw new System.ArgumentException("unitsFolder must be a non-empty path.", nameof(unitsFolder));
 
             string[] guids = AssetDatabase.FindAssets("t:UnitData", new[] { unitsFolder });
             var units = new List<UnitData>(guids.Length);
