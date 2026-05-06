@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bdc01931b84f4b45aee5b514b7609c5, type: 3}
   m_Name: DataManifest
   m_EditorClassIdentifier: SiegeBreaker.Data::SiegeBreaker.Data.DataManifest
-  units: []
+  units:
+  - {fileID: 11400000, guid: 45f40e3f3f43f04459f28de0e5d32f26, type: 2}
+  - {fileID: 11400000, guid: 3f8f14e6fecbcc5458b644546eafb827, type: 2}
+  - {fileID: 11400000, guid: 29b728dc3e645ce40ba1278dff5634b3, type: 2}
   stages:
   - {fileID: 11400000, guid: 982d78b6965ccd24b9232d77c7913b82, type: 2}
   gameConfig: {fileID: 11400000, guid: af8d9fe6b350c704ba2bd2cd4dd1669d, type: 2}

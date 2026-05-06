@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e72da39c7fadd9f4d8df3f889f44b505, type: 3}
+  m_Name: Unit_OrcWizard
+  m_EditorClassIdentifier: SiegeBreaker.Data::SiegeBreaker.Data.UnitData
+  id: unit_orc_wizard
+  displayName: "\uC624\uD06C \uB9C8\uBC95\uC0AC"
+  race: 4
+  job: 2
+  targetPriority: 5
+  attackPattern: 1
+  gradeStats:
+  - hp: 60
+    attack: 18
+    range: 2
+    attackInterval: 1.2
+    moveSpeed: 0.9
+  - hp: 110
+    attack: 32
+    range: 2
+    attackInterval: 1.15
+    moveSpeed: 0.95
+  - hp: 180
+    attack: 55
+    range: 3
+    attackInterval: 1.1
+    moveSpeed: 1

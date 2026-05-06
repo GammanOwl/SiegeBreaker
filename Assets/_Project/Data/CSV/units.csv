@@ -1,0 +1,10 @@
+id,display_name,race,job,target_priority,attack_pattern,grade,hp,attack,range,attack_interval,move_speed
+unit_orc_warrior,오크 전사,Orc,Warrior,Nearest,Single,1,100,15,1,1.0,1.0
+unit_orc_warrior,오크 전사,Orc,Warrior,Nearest,Single,2,180,28,1,0.95,1.05
+unit_orc_warrior,오크 전사,Orc,Warrior,Nearest,Single,3,300,50,2,0.9,1.1
+unit_orc_archer,오크 궁수,Orc,Archer,Farthest,Single,1,70,12,3,0.8,1.0
+unit_orc_archer,오크 궁수,Orc,Archer,Farthest,Single,2,120,22,3,0.75,1.05
+unit_orc_archer,오크 궁수,Orc,Archer,Farthest,Single,3,200,38,4,0.7,1.1
+unit_orc_wizard,오크 마법사,Orc,Wizard,MaxCluster,Splash,1,60,18,2,1.2,0.9
+unit_orc_wizard,오크 마법사,Orc,Wizard,MaxCluster,Splash,2,110,32,2,1.15,0.95
+unit_orc_wizard,오크 마법사,Orc,Wizard,MaxCluster,Splash,3,180,55,3,1.1,1.0
