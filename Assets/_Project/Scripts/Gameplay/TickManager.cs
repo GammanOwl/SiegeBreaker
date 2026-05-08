@@ -1,17 +1,23 @@
 using System.Collections.Generic;
 using SiegeBreaker.Core;
+using SiegeBreaker.Data;
 using UnityEngine;
 
 namespace SiegeBreaker.Gameplay
 {
     public class TickManager : MonoBehaviour
     {
+        public const int DefaultMaxTicksPerFrame = 4;
+
         public static TickManager Instance { get; private set; }
 
         public int TickNumber { get; private set; }
         public bool IsPaused { get; set; }
 
         private readonly List<ITickable> _tickables = new();
+        private float _tickIntervalSeconds = 0.05f;
+        private float _accumulator;
+        private int _maxTicksPerFrame = DefaultMaxTicksPerFrame;
 
         private void Awake()
         {
@@ -22,6 +28,30 @@ namespace SiegeBreaker.Gameplay
                 return;
             }
             Instance = this;
+        }
+
+        private void Start()
+        {
+            // GameData.Manifest는 DataBootstrap.Awake 이후 채워짐 → Start에서 안전
+            var cfg = GameData.Manifest?.gameConfig;
+            if (cfg != null)
+                _tickIntervalSeconds = cfg.tickIntervalMs / 1000f;
+        }
+
+        private void Update()
+        {
+            if (IsPaused) return;
+            _accumulator += Time.deltaTime;
+            int budget = _maxTicksPerFrame;
+            while (_accumulator >= _tickIntervalSeconds && budget > 0)
+            {
+                Step();
+                _accumulator -= _tickIntervalSeconds;
+                budget--;
+            }
+            // 캡 도달 시 잔여 accumulator 클램프 (무한 catch-up 방지)
+            float maxAccum = _tickIntervalSeconds * _maxTicksPerFrame;
+            if (_accumulator > maxAccum) _accumulator = maxAccum;
         }
 
         /// <summary>외부에서 한 틱 직접 진행. 테스트·헤드리스 시뮬용.</summary>
