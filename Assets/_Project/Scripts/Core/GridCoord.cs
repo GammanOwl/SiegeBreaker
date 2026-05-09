@@ -21,6 +21,9 @@ namespace SiegeBreaker.Core
         public override int GetHashCode() => HashCode.Combine(col, row);
         public override string ToString() => $"({col}, {row})";
 
+        public int ChebyshevDistanceTo(GridCoord other) =>
+            Math.Max(Math.Abs(col - other.col), Math.Abs(row - other.row));
+
         public static bool operator ==(GridCoord a, GridCoord b) => a.Equals(b);
         public static bool operator !=(GridCoord a, GridCoord b) => !a.Equals(b);
     }
