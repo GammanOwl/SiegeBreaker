@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1445286370}
   - component: {fileID: 1445286369}
+  - component: {fileID: 1445286371}
   m_Layer: 0
   m_Name: DataBootstrap
   m_TagString: Untagged
@@ -164,6 +165,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1445286371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1445286368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8219c3fd85206bb43bb648cc3c8b3275, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SiegeBreaker.Systems::SiegeBreaker.Systems.BootstrapFlow
+  _nextScene: Game
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
