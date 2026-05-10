@@ -24,4 +24,13 @@ namespace SiegeBreaker.Data
     {
         Specific, Random
     }
+
+    public enum MotionType
+    {
+        Idle = 0,
+        Walk = 1,
+        Attack = 2,
+        Hit = 3,
+        Die = 4
+    }
 }
