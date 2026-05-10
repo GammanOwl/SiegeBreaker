@@ -9,6 +9,7 @@ namespace SiegeBreaker.Data
         public UnitData[] units = Array.Empty<UnitData>();
         public StageData[] stages = Array.Empty<StageData>();
         public GameConfig gameConfig;
+        public MotionConfig motionConfig;  // 전역 1개. M1엔 null 허용.
 
         public UnitData FindUnit(string id) =>
             id == null ? null : Array.Find(units, u => u != null && u.id == id);

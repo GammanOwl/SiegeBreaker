@@ -13,6 +13,7 @@ namespace SiegeBreaker.Data
         public TargetPriority targetPriority;
         public AttackPattern attackPattern;
         public UnitGradeStats[] gradeStats = new UnitGradeStats[3];
+        public UnitSpriteSet spriteSet;  // M1엔 null 허용 (실제 sprite 에셋 없음)
 
         private static readonly Regex IdPattern = new(@"^unit_[a-z][a-z0-9_]*$");
 
