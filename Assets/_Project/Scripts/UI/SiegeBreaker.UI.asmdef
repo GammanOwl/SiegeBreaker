@@ -5,7 +5,8 @@
         "SiegeBreaker.Core",
         "SiegeBreaker.Data",
         "SiegeBreaker.Gameplay",
-        "SiegeBreaker.Systems"
+        "SiegeBreaker.Systems",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
