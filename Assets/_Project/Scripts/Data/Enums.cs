@@ -33,4 +33,10 @@ namespace SiegeBreaker.Data
         Hit = 3,
         Die = 4
     }
+
+    public enum Faction
+    {
+        Player,
+        Enemy
+    }
 }
