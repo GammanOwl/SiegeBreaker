@@ -83,11 +83,15 @@ namespace SiegeBreaker.Gameplay
             if (registry == null) return;
 
             var target = Targeting.SelectNearest(Position, registry.AliveEnemiesOf(Faction));
-            if (target == null) return;
+            if (target == null)
+            {
+                TryAdvanceLane();
+                return;
+            }
 
             if (Position.ChebyshevDistanceTo(target.Position) > _range)
             {
-                TryMoveToward(target.Position);
+                TryAdvanceLane();
                 return;
             }
 
@@ -135,15 +139,15 @@ namespace SiegeBreaker.Gameplay
             if (_attackMotionTicks == 0) _animator?.PlayMotion(MotionType.Idle);
         }
 
-        private void TryMoveToward(GridCoord target)
+        private void TryAdvanceLane()
         {
             if (_moveCooldownMaxTicks <= 0 || _moveCooldownTicks > 0) return;
 
-            int stepCol = ClampToStep(target.col - Position.col);
-            int stepRow = ClampToStep(target.row - Position.row);
-            if (stepCol == 0 && stepRow == 0) return;
+            int stepCol = Faction == Faction.Enemy ? -1 : 1;
+            var next = new GridCoord(Position.col + stepCol, Position.row);
+            if (Board.Instance != null && !Board.Instance.IsInBounds(next)) return;
 
-            SetPosition(new GridCoord(Position.col + stepCol, Position.row + stepRow));
+            SetPosition(next);
             _animator?.SetFacing(stepCol >= 0);
             _animator?.PlayMotion(MotionType.Walk);
             _moveCooldownTicks = _moveCooldownMaxTicks;
@@ -180,11 +184,5 @@ namespace SiegeBreaker.Gameplay
             return cfg != null ? cfg.tickIntervalMs / 1000f : 0.05f;
         }
 
-        private static int ClampToStep(int delta)
-        {
-            if (delta > 0) return 1;
-            if (delta < 0) return -1;
-            return 0;
-        }
     }
 }

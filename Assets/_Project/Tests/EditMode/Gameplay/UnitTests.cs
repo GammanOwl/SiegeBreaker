@@ -9,6 +9,7 @@ namespace SiegeBreaker.Gameplay.Tests
 {
     public class UnitTests
     {
+        private GameObject _boardGo;
         private GameObject _registryGo;
         private UnitRegistry _registry;
         private List<GameObject> _unitGos;
@@ -16,6 +17,11 @@ namespace SiegeBreaker.Gameplay.Tests
         [SetUp]
         public void SetUp()
         {
+            foreach (var board in Object.FindObjectsByType<Board>(FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(board.gameObject);
+            }
+
             foreach (var registry in Object.FindObjectsByType<UnitRegistry>(FindObjectsSortMode.None))
             {
                 Object.DestroyImmediate(registry.gameObject);
@@ -34,7 +40,14 @@ namespace SiegeBreaker.Gameplay.Tests
                 if (go != null) Object.DestroyImmediate(go);
             }
 
+            if (_boardGo != null) Object.DestroyImmediate(_boardGo);
             Object.DestroyImmediate(_registryGo);
+        }
+
+        private Board NewBoard()
+        {
+            _boardGo = new GameObject("TestBoard");
+            return _boardGo.AddComponent<Board>();
         }
 
         private Unit NewUnit(
@@ -242,7 +255,7 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
-        public void Tick_TargetOutOfRange_WithMoveSpeed_MovesOneCellTowardTarget()
+        public void Tick_TargetOutOfRange_WithMoveSpeed_EnemyAdvancesLeftOneCell()
         {
             var mover = NewUnit(Faction.Enemy, 3, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
             var target = NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
@@ -251,6 +264,17 @@ namespace SiegeBreaker.Gameplay.Tests
 
             Assert.AreEqual(new GridCoord(2, 1), mover.Position);
             Assert.AreEqual(100, target.CurrentHp, "moving unit should not attack on the same tick");
+        }
+
+        [Test]
+        public void Tick_TargetOutOfRange_PreservesRow()
+        {
+            var mover = NewUnit(Faction.Enemy, 3, 2, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Player, 0, 0, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(2, 2), mover.Position);
         }
 
         [Test]
@@ -275,6 +299,37 @@ namespace SiegeBreaker.Gameplay.Tests
 
             Assert.AreEqual(new GridCoord(1, 1), mover.Position);
             Assert.AreEqual(95, target.CurrentHp);
+        }
+
+        [Test]
+        public void Tick_NoTarget_WithMoveSpeed_EnemyAdvancesLeft()
+        {
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_NoTarget_WithMoveSpeed_PlayerAdvancesRight()
+        {
+            var mover = NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_AtBoardEdge_DoesNotMoveOutOfBounds()
+        {
+            NewBoard();
+            var mover = NewUnit(Faction.Enemy, 0, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(0, 1), mover.Position);
         }
     }
 }
