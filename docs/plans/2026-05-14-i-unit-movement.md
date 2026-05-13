@@ -1,27 +1,25 @@
-# I Unit Movement Plan
+# I 유닛 이동 계획
 
-Date: 2026-05-14
-Spec: `docs/specs/2026-05-14-i-unit-movement-design.md`
+날짜: 2026-05-14
+설계 문서: `docs/specs/2026-05-14-i-unit-movement-design.md`
 
-## Objective
+## 목표
 
-Build the first deterministic lane movement slice on top of H combat core.
+H 전투 코어 위에 첫 결정론적 라인 이동 단위를 구현한다.
 
-## Tasks
+## 작업
 
-- [x] Add I movement design document.
-- [x] Replace diagonal target-chasing movement with lane-forward movement.
-- [x] Let units advance when no target exists.
-- [x] Block movement at board bounds when a board is present.
-- [x] Add EditMode tests for lane direction, no-target advance, bounds, and row preservation.
-- [x] Run UnitTests and full EditMode suite.
-- [x] Smoke test Bootstrap -> Game.
-- [x] Commit I movement update.
+- [x] I 이동 설계 문서 작성
+- [x] 대각선 타겟 추적 이동을 라인 전진 이동으로 교체
+- [x] 타겟이 없을 때도 유닛이 전진하도록 처리
+- [x] 보드가 있을 때 보드 경계에서 이동 차단
+- [x] 라인 방향, 타겟 없음 전진, 경계, 행 유지에 대한 EditMode 테스트 추가
+- [x] UnitTests와 전체 EditMode 테스트 실행
+- [x] Bootstrap -> Game 플레이 스모크 테스트
+- [x] I 이동 업데이트 커밋
 
-## Implementation Notes
+## 구현 메모
 
-- Keep movement in `Unit` for this slice; avoid introducing a separate movement
-  system until occupancy and formations are defined.
-- Keep `moveSpeed = 0` as the default so existing tests and stationary units
-  remain unchanged.
-- Use existing `GridCoord`, `Board`, and `TickManager` patterns.
+- 이번 단위에서는 이동 로직을 `Unit` 안에 유지한다. 점유와 포메이션이 정의되기 전까지 별도 이동 시스템은 도입하지 않는다.
+- 기존 테스트와 정지 유닛의 동작이 유지되도록 `moveSpeed = 0`을 기본값으로 둔다.
+- 기존 `GridCoord`, `Board`, `TickManager` 패턴을 사용한다.

@@ -1,78 +1,74 @@
-# I Unit Movement Design
+# I 유닛 이동 설계
 
-Date: 2026-05-14
-Status: implementation slice
-Depends on: H combat core
+날짜: 2026-05-14
+상태: 구현 단위
+의존: H 전투 코어
 
-## Goal
+## 목표
 
-Extend the H combat slice so units can advance along their lane before combat.
-The first I slice keeps movement deterministic and grid-based:
+H 전투 코어 위에 유닛이 전투 전 라인을 따라 전진하는 동작을 추가한다.
+첫 I 단위에서는 이동을 결정론적이고 그리드 기반으로 유지한다.
 
-- Units move at most one cell per movement step.
-- Movement is tick-cooldown based, derived from `moveSpeed` cells per second.
-- A unit attacks only while stationary and in range.
-- A unit that moves during a tick does not attack in that same tick.
+- 유닛은 한 번의 이동 단계에서 최대 한 칸만 이동한다.
+- 이동은 `moveSpeed`의 초당 칸 수를 기반으로 한 틱 쿨다운으로 처리한다.
+- 유닛은 정지 상태이며 사거리 안에 있을 때만 공격한다.
+- 어떤 틱에서 이동한 유닛은 같은 틱에 공격하지 않는다.
 
-## Rules
+## 규칙
 
-### Lane Direction
+### 라인 방향
 
-Movement is lane-forward, not free target chasing.
+이동은 자유로운 타겟 추적이 아니라 라인 전진이다.
 
-- `Faction.Player` advances toward increasing `col`.
-- `Faction.Enemy` advances toward decreasing `col`.
-- `row` is preserved during this slice.
+- `Faction.Player`는 `col`이 증가하는 방향으로 전진한다.
+- `Faction.Enemy`는 `col`이 감소하는 방향으로 전진한다.
+- 이번 단위에서는 `row`를 유지한다.
 
-This replaces the previous temporary "step toward target" behavior, which could
-move diagonally.
+이 규칙은 대각선 이동이 가능했던 임시 "타겟 방향으로 한 칸 이동" 동작을 대체한다.
 
-### Target Present
+### 타겟이 있을 때
 
-Each live unit still evaluates the nearest enemy.
+각 살아있는 유닛은 기존처럼 가장 가까운 적을 평가한다.
 
-- If the nearest enemy is in Chebyshev attack range, the unit tries to attack.
-- If the nearest enemy is outside attack range, the unit tries to advance one
-  lane-forward cell.
-- If movement occurs, the unit spends the tick moving and cannot attack until a
-  later tick.
+- 가장 가까운 적이 체비셰프 공격 사거리 안에 있으면 공격을 시도한다.
+- 가장 가까운 적이 공격 사거리 밖에 있으면 라인 전방으로 한 칸 전진을 시도한다.
+- 이동이 발생하면 해당 틱은 이동에 사용되며, 공격은 이후 틱에서만 가능하다.
 
-### No Target Present
+### 타겟이 없을 때
 
-A live unit with no target still advances lane-forward if it has movement speed.
-This supports enemy marching before player contact.
+타겟이 없는 살아있는 유닛도 이동 속도가 있으면 라인 전방으로 전진한다.
+이를 통해 플레이어와 접촉하기 전 적 유닛의 행군을 표현할 수 있다.
 
-### Board Bounds
+### 보드 경계
 
-If `Board.Instance` exists, movement is blocked when the next cell would be out
-of bounds. Blocked movement does not consume movement cooldown.
+`Board.Instance`가 있으면 다음 칸이 보드 밖일 때 이동을 막는다.
+경계에 막힌 이동은 이동 쿨다운을 소모하지 않는다.
 
-If no board exists, tests and pure logic may still move on the infinite grid.
+보드가 없으면 테스트와 순수 로직 검증에서 무한 그리드처럼 이동할 수 있다.
 
-### Occupancy
+### 점유
 
-Cell occupancy and collision blocking are intentionally out of scope for this
-slice. Multiple units may occupy the same cell until a later spawn/formation
-slice introduces lane occupancy rules.
+셀 점유와 충돌 차단은 이번 단위의 범위 밖이다.
+추후 스폰/포메이션 단위에서 라인 점유 규칙을 도입하기 전까지는 여러 유닛이 같은 셀에 있을 수 있다.
 
-## Test Coverage
+## 테스트 범위
 
-Add EditMode coverage for:
+EditMode에서 다음 동작을 검증한다.
 
-- enemy out of range advances left one cell;
-- moving does not also attack;
-- movement cooldown prevents moving on the next tick;
-- in-range units attack without moving;
-- enemy with no target advances;
-- player advances right;
-- board edge blocks movement out of bounds;
-- movement preserves row.
+- 사거리 밖의 적 유닛이 왼쪽으로 한 칸 전진한다.
+- 이동한 유닛은 같은 틱에 공격하지 않는다.
+- 이동 쿨다운 중에는 다음 틱에 다시 이동하지 않는다.
+- 사거리 안의 유닛은 이동하지 않고 공격한다.
+- 타겟이 없는 적 유닛이 전진한다.
+- 플레이어 유닛은 오른쪽으로 전진한다.
+- 보드 경계에서는 보드 밖으로 이동하지 않는다.
+- 이동 중 `row`를 유지한다.
 
-## Out of Scope
+## 범위 밖
 
-- diagonal pursuit;
-- pathfinding;
-- lane occupancy;
-- per-lane spawn waves;
-- animation timing beyond triggering Walk;
-- arrival or fortress damage.
+- 대각선 추적
+- 경로 탐색
+- 라인 점유
+- 라인별 스폰 웨이브
+- Walk 트리거를 넘어서는 애니메이션 타이밍
+- 도착 처리 또는 성채 피해
