@@ -90,7 +90,23 @@ namespace SiegeBreaker.Gameplay
                 if (_attackMotionTicks == 0) _animator?.PlayMotion(MotionType.Idle);
             }
 
-            // 발사 로직은 Task 4
+            if (_cooldownTicks > 0) return;
+
+            // 발사 시도
+            var registry = UnitRegistry.Instance;
+            if (registry == null) return;
+            var enemies = registry.AliveEnemiesOf(Faction);
+            var target = Targeting.SelectNearest(Position, enemies);
+            if (target == null) return;
+            if (Position.ChebyshevDistanceTo(target.Position) > _range) return;
+
+            var victim = target as Unit;
+            if (victim == null) return;
+
+            victim.TakeDamage(_attack);
+            _animator?.PlayMotion(MotionType.Attack);
+            _cooldownTicks = _attackCooldownMaxTicks;
+            _attackMotionTicks = _attackMotionMaxTicks;
         }
 
         private void OnEnable()

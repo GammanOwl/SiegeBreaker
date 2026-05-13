@@ -15,6 +15,11 @@ namespace SiegeBreaker.Gameplay.Tests
         [SetUp]
         public void SetUp()
         {
+            foreach (var registry in Object.FindObjectsByType<UnitRegistry>(FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(registry.gameObject);
+            }
+
             _registryGo = new GameObject("TestUnitRegistry");
             _registry = _registryGo.AddComponent<UnitRegistry>();
             _unitGos = new List<GameObject>();

@@ -19,3 +19,4 @@ MonoBehaviour:
   stages:
   - {fileID: 11400000, guid: 982d78b6965ccd24b9232d77c7913b82, type: 2}
   gameConfig: {fileID: 11400000, guid: af8d9fe6b350c704ba2bd2cd4dd1669d, type: 2}
+  motionConfig: {fileID: 11400000, guid: 96e6391df45576b40ad19bc770196e3d, type: 2}

@@ -5,8 +5,7 @@ using UnityEngine;
 namespace SiegeBreaker.Gameplay
 {
     /// <summary>
-    /// 활성 Unit 목록 관리. TickManager 패턴 (정적 Instance + Awake 등록 + OnDestroy 정리).
-    /// 결정성: 등록 순서가 곧 순회 순서.
+    /// Tracks active units in deterministic registration order.
     /// </summary>
     public class UnitRegistry : MonoBehaviour
     {
@@ -18,13 +17,12 @@ namespace SiegeBreaker.Gameplay
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Debug.LogError($"[UnitRegistry] 중복 인스턴스 감지. 새 인스턴스 폐기: {name}");
-                Destroy(this);
-                return;
-            }
-            Instance = this;
+            TryAssignInstance();
+        }
+
+        private void OnEnable()
+        {
+            TryAssignInstance();
         }
 
         private void OnDestroy()
@@ -32,29 +30,41 @@ namespace SiegeBreaker.Gameplay
             if (Instance == this) Instance = null;
         }
 
-        public void Register(Unit u)
+        public void Register(Unit unit)
         {
-            if (u == null) return;
-            if (!_units.Contains(u)) _units.Add(u);
+            if (unit == null) return;
+            if (Instance == null) Instance = this;
+            if (!_units.Contains(unit)) _units.Add(unit);
         }
 
-        public void Unregister(Unit u)
+        public void Unregister(Unit unit)
         {
-            if (u == null) return;
-            _units.Remove(u);
+            if (unit == null) return;
+            _units.Remove(unit);
         }
 
-        /// <summary>self 진영과 다르고 alive인 ITargetable만 반환. lazy enumeration.</summary>
         public IEnumerable<ITargetable> AliveEnemiesOf(Faction self)
         {
             for (int i = 0; i < _units.Count; i++)
             {
-                var u = _units[i];
-                if (u == null) continue;
-                if (u.Faction == self) continue;
-                if (!u.IsAlive) continue;
-                yield return u;
+                var unit = _units[i];
+                if (unit == null) continue;
+                if (unit.Faction == self) continue;
+                if (!unit.IsAlive) continue;
+                yield return unit;
             }
+        }
+
+        private void TryAssignInstance()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogError($"[UnitRegistry] Duplicate instance detected. Destroying: {name}");
+                Destroy(this);
+                return;
+            }
+
+            Instance = this;
         }
     }
 }

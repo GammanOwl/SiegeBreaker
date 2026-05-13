@@ -34,3 +34,4 @@ MonoBehaviour:
     range: 4
     attackInterval: 0.7
     moveSpeed: 1.1
+  spriteSet: {fileID: 11400000, guid: d10bba3b4fca1d14992b8bf5817d0acc, type: 2}
