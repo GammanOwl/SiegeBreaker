@@ -44,13 +44,14 @@ namespace SiegeBreaker.Gameplay.Tests
             int hp = 100,
             int attack = 15,
             int range = 1,
-            float intervalSec = 1.0f)
+            float intervalSec = 1.0f,
+            float moveSpeed = 0f)
         {
             var go = new GameObject($"Unit_{faction}_{col}_{row}");
             _unitGos.Add(go);
 
             var unit = go.AddComponent<Unit>();
-            unit.Initialize(faction, new GridCoord(col, row), hp, attack, range, intervalSec, animator: null);
+            unit.Initialize(faction, new GridCoord(col, row), hp, attack, range, intervalSec, animator: null, moveSpeed);
             _registry.Register(unit);
             return unit;
         }
@@ -238,6 +239,42 @@ namespace SiegeBreaker.Gameplay.Tests
             a2.Tick(1);
 
             Assert.AreEqual(hpAfterDeath, victim.CurrentHp);
+        }
+
+        [Test]
+        public void Tick_TargetOutOfRange_WithMoveSpeed_MovesOneCellTowardTarget()
+        {
+            var mover = NewUnit(Faction.Enemy, 3, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            var target = NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(2, 1), mover.Position);
+            Assert.AreEqual(100, target.CurrentHp, "moving unit should not attack on the same tick");
+        }
+
+        [Test]
+        public void Tick_MoveCooldownPositive_DoesNotMoveAgain()
+        {
+            var mover = NewUnit(Faction.Enemy, 4, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+            mover.Tick(2);
+
+            Assert.AreEqual(new GridCoord(3, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_TargetInRange_WithMoveSpeed_AttacksWithoutMoving()
+        {
+            var mover = NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            var target = NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+            Assert.AreEqual(95, target.CurrentHp);
         }
     }
 }

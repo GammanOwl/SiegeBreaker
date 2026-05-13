@@ -36,7 +36,8 @@ namespace SiegeBreaker.Gameplay
                 stats.range,
                 stats.attackInterval,
                 data.spriteSet,
-                PlayerPulse());
+                PlayerPulse(),
+                stats.moveSpeed);
         }
 
         public static Unit SpawnEnemyFootman(GridCoord cell)
@@ -50,7 +51,8 @@ namespace SiegeBreaker.Gameplay
                 EnemyDefs.Footman.Range,
                 EnemyDefs.Footman.AttackIntervalSec,
                 spriteSet: null,
-                fallbackColors: EnemyPulse());
+                fallbackColors: EnemyPulse(),
+                moveSpeed: EnemyDefs.Footman.MoveSpeed);
         }
 
         private static Unit BuildUnit(
@@ -62,7 +64,8 @@ namespace SiegeBreaker.Gameplay
             int range,
             float attackIntervalSec,
             UnitSpriteSet spriteSet,
-            Color[] fallbackColors)
+            Color[] fallbackColors,
+            float moveSpeed)
         {
             var go = new GameObject(unitName);
             var renderer = go.AddComponent<SpriteRenderer>();
@@ -80,7 +83,7 @@ namespace SiegeBreaker.Gameplay
                 go.transform.position = Board.Instance.CellToWorld(cell);
             }
 
-            unit.Initialize(faction, cell, hp, attack, range, attackIntervalSec, animator);
+            unit.Initialize(faction, cell, hp, attack, range, attackIntervalSec, animator, moveSpeed);
             return unit;
         }
 
