@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using SiegeBreaker.Core;
 using SiegeBreaker.Data;
 using SiegeBreaker.Gameplay;
 using UnityEngine;
@@ -38,7 +39,7 @@ namespace SiegeBreaker.Gameplay.Tests
             var go = new GameObject("TestUnit");
             _unitGos.Add(go);
             var unit = go.AddComponent<Unit>();
-            unit.Initialize(faction, new SiegeBreaker.Core.GridCoord(col, row),
+            unit.Initialize(faction, new GridCoord(col, row),
                             maxHp: hp, attack: 1, range: 1,
                             attackIntervalSec: 1.0f, animator: null);
             return unit;
@@ -88,6 +89,34 @@ namespace SiegeBreaker.Gameplay.Tests
             var enemiesOfPlayer = new List<ITargetable>(_registry.AliveEnemiesOf(Faction.Player));
             Assert.AreEqual(1, enemiesOfPlayer.Count);
             Assert.AreSame(e1, enemiesOfPlayer[0]);
+        }
+
+        [Test]
+        public void IsCellOccupied_ReturnsTrueForAliveUnitAtCell()
+        {
+            var unit = NewUnit(Faction.Player, col: 1, row: 2);
+            _registry.Register(unit);
+
+            Assert.IsTrue(_registry.IsCellOccupied(new GridCoord(1, 2)));
+        }
+
+        [Test]
+        public void IsCellOccupied_IgnoresDeadUnit()
+        {
+            var unit = NewUnit(Faction.Player, col: 1, row: 2);
+            _registry.Register(unit);
+            unit.TakeDamage(999);
+
+            Assert.IsFalse(_registry.IsCellOccupied(new GridCoord(1, 2)));
+        }
+
+        [Test]
+        public void IsCellOccupied_IgnoresSpecifiedUnit()
+        {
+            var unit = NewUnit(Faction.Player, col: 1, row: 2);
+            _registry.Register(unit);
+
+            Assert.IsFalse(_registry.IsCellOccupied(new GridCoord(1, 2), unit));
         }
     }
 }

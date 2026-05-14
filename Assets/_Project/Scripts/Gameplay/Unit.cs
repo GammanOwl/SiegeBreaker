@@ -85,13 +85,13 @@ namespace SiegeBreaker.Gameplay
             var target = Targeting.SelectNearest(Position, registry.AliveEnemiesOf(Faction));
             if (target == null)
             {
-                TryAdvanceLane();
+                TryAdvanceLane(registry);
                 return;
             }
 
             if (Position.ChebyshevDistanceTo(target.Position) > _range)
             {
-                TryAdvanceLane();
+                TryAdvanceLane(registry);
                 return;
             }
 
@@ -139,13 +139,14 @@ namespace SiegeBreaker.Gameplay
             if (_attackMotionTicks == 0) _animator?.PlayMotion(MotionType.Idle);
         }
 
-        private void TryAdvanceLane()
+        private void TryAdvanceLane(UnitRegistry registry)
         {
             if (_moveCooldownMaxTicks <= 0 || _moveCooldownTicks > 0) return;
 
             int stepCol = Faction == Faction.Enemy ? -1 : 1;
             var next = new GridCoord(Position.col + stepCol, Position.row);
             if (Board.Instance != null && !Board.Instance.IsInBounds(next)) return;
+            if (registry != null && registry.IsCellOccupied(next, this)) return;
 
             SetPosition(next);
             _animator?.SetFacing(stepCol >= 0);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SiegeBreaker.Data;
+using SiegeBreaker.Core;
 using UnityEngine;
 
 namespace SiegeBreaker.Gameplay
@@ -53,6 +54,20 @@ namespace SiegeBreaker.Gameplay
                 if (!unit.IsAlive) continue;
                 yield return unit;
             }
+        }
+
+        public bool IsCellOccupied(GridCoord cell, Unit ignoredUnit = null)
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var unit = _units[i];
+                if (unit == null) continue;
+                if (unit == ignoredUnit) continue;
+                if (!unit.IsAlive) continue;
+                if (unit.Position.Equals(cell)) return true;
+            }
+
+            return false;
         }
 
         private void TryAssignInstance()

@@ -331,5 +331,41 @@ namespace SiegeBreaker.Gameplay.Tests
 
             Assert.AreEqual(new GridCoord(0, 1), mover.Position);
         }
+
+        [Test]
+        public void Tick_NextCellOccupied_DoesNotMove()
+        {
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(2, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_NextCellOccupied_DoesNotConsumeMoveCooldown()
+        {
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            var blocker = NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+
+            mover.Tick(1);
+            blocker.TakeDamage(999);
+            mover.Tick(2);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_DeadUnitInNextCell_DoesNotBlockMovement()
+        {
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            var blocker = NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+            blocker.TakeDamage(999);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
     }
 }
