@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using SiegeBreaker.Core;
 using SiegeBreaker.Data;
@@ -80,6 +81,11 @@ namespace SiegeBreaker.Gameplay.Tests
 
             var unit = go.AddComponent<Unit>();
             unit.Initialize(faction, new GridCoord(col, row), hp, attack, range, intervalSec, animator: null, moveSpeed);
+            if (Board.Instance != null)
+            {
+                go.transform.position = Board.Instance.CellToWorld(new GridCoord(col, row));
+            }
+
             _registry.Register(unit);
             return unit;
         }
@@ -282,6 +288,34 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
+        public void Tick_WithBoard_VisuallyInterpolatesBetweenCells()
+        {
+            var board = NewBoard();
+            var startCell = new GridCoord(2, 1);
+            var targetCell = new GridCoord(1, 1);
+            var startWorld = board.CellToWorld(startCell);
+            var targetWorld = board.CellToWorld(targetCell);
+            var mover = NewUnit(Faction.Enemy, startCell.col, startCell.row, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(targetCell, mover.Position);
+            AssertVectorApproximately(startWorld, mover.transform.position);
+
+            AdvanceVisualMove(mover, 0.5f);
+
+            var halfway = mover.transform.position;
+            Assert.Greater(halfway.x, targetWorld.x);
+            Assert.Less(halfway.x, startWorld.x);
+            Assert.AreEqual(startWorld.y, halfway.y, 0.0001f);
+
+            AdvanceVisualMove(mover, 0.5f);
+
+            AssertVectorApproximately(targetWorld, mover.transform.position);
+        }
+
+        [Test]
         public void Tick_TargetOutOfRange_PreservesRow()
         {
             var mover = NewUnit(Faction.Enemy, 3, 2, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
@@ -409,6 +443,20 @@ namespace SiegeBreaker.Gameplay.Tests
             mover.Tick(1);
 
             Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
+
+        private static void AdvanceVisualMove(Unit unit, float deltaSeconds)
+        {
+            var method = typeof(Unit).GetMethod("AdvanceVisualMove", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(method);
+            method.Invoke(unit, new object[] { deltaSeconds });
+        }
+
+        private static void AssertVectorApproximately(Vector3 expected, Vector3 actual)
+        {
+            Assert.AreEqual(expected.x, actual.x, 0.0001f);
+            Assert.AreEqual(expected.y, actual.y, 0.0001f);
+            Assert.AreEqual(expected.z, actual.z, 0.0001f);
         }
     }
 }

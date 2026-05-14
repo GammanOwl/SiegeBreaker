@@ -26,6 +26,11 @@ namespace SiegeBreaker.Gameplay
         private int _attackMotionTicks;
         private int _dyingTicksRemaining;
         private UnitAnimator _animator;
+        private bool _isVisualMoving;
+        private Vector3 _visualMoveFrom;
+        private Vector3 _visualMoveTo;
+        private float _visualMoveElapsedSeconds;
+        private float _visualMoveDurationSeconds;
 
         public void Initialize(
             Faction faction,
@@ -57,6 +62,9 @@ namespace SiegeBreaker.Gameplay
             _moveCooldownTicks = 0;
             _attackMotionTicks = 0;
             _dyingTicksRemaining = 0;
+            _isVisualMoving = false;
+            _visualMoveElapsedSeconds = 0f;
+            _visualMoveDurationSeconds = 0f;
         }
 
         public void TakeDamage(int amount)
@@ -118,6 +126,11 @@ namespace SiegeBreaker.Gameplay
             TickManager.Instance?.Unregister(this);
         }
 
+        private void Update()
+        {
+            AdvanceVisualMove(Time.deltaTime);
+        }
+
         private void TickDying()
         {
             if (_dyingTicksRemaining <= 0) return;
@@ -153,7 +166,7 @@ namespace SiegeBreaker.Gameplay
 
             if (registry != null && registry.IsCellOccupied(next, this)) return;
 
-            SetPosition(next);
+            SetPosition(next, smoothVisual: true);
             _animator?.SetFacing(stepCol >= 0);
             _animator?.PlayMotion(MotionType.Walk);
             _moveCooldownTicks = _moveCooldownMaxTicks;
@@ -170,26 +183,75 @@ namespace SiegeBreaker.Gameplay
             ExitBoard();
         }
 
-        private void SetPosition(GridCoord cell)
+        private void SetPosition(GridCoord cell, bool smoothVisual = false)
         {
             Position = cell;
-            if (Board.Instance != null)
+            var board = Board.Instance;
+            if (board == null) return;
+
+            var world = board.CellToWorld(cell);
+            if (smoothVisual)
             {
-                transform.position = Board.Instance.CellToWorld(cell);
+                BeginVisualMove(world);
+            }
+            else
+            {
+                StopVisualMove();
+                transform.position = world;
             }
         }
 
         private void ExitBoard()
         {
+            StopVisualMove();
             IsAlive = false;
             _dyingTicksRemaining = 1;
         }
 
         private void Die()
         {
+            StopVisualMove();
             IsAlive = false;
             _animator?.PlayMotion(MotionType.Die);
             _dyingTicksRemaining = Mathf.Max(1, _dieMotionMaxTicks);
+        }
+
+        private void BeginVisualMove(Vector3 destination)
+        {
+            _visualMoveFrom = transform.position;
+            _visualMoveTo = destination;
+            _visualMoveElapsedSeconds = 0f;
+            _visualMoveDurationSeconds = Mathf.Max(ResolveTickIntervalSeconds(), _moveCooldownMaxTicks * ResolveTickIntervalSeconds());
+            _isVisualMoving = true;
+        }
+
+        private void StopVisualMove()
+        {
+            _isVisualMoving = false;
+            _visualMoveElapsedSeconds = 0f;
+            _visualMoveDurationSeconds = 0f;
+        }
+
+        private void AdvanceVisualMove(float deltaSeconds)
+        {
+            if (!_isVisualMoving) return;
+
+            _visualMoveElapsedSeconds += Mathf.Max(0f, deltaSeconds);
+            float t = _visualMoveDurationSeconds > 0f
+                ? Mathf.Clamp01(_visualMoveElapsedSeconds / _visualMoveDurationSeconds)
+                : 1f;
+
+            float eased = t * t * (3f - 2f * t);
+            transform.position = Vector3.LerpUnclamped(_visualMoveFrom, _visualMoveTo, eased);
+
+            if (t < 1f) return;
+
+            transform.position = _visualMoveTo;
+            StopVisualMove();
+            if (_animator != null && _animator.CurrentMotion == MotionType.Walk)
+            {
+                _animator.PlayMotion(MotionType.Idle);
+            }
         }
 
         private int ResolveMotionTicks(MotionType motion)
