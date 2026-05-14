@@ -136,6 +136,19 @@ namespace SiegeBreaker.Gameplay.Tests
             Assert.AreEqual(new GridCoord(2, 0), SingleAliveUnit().Position);
         }
 
+        [Test]
+        public void Configure_SumsTotalEnemyCount()
+        {
+            _spawner.Configure(new[]
+            {
+                NewWave(enemyCount: 2),
+                NewWave(enemyCount: 3),
+                NewWave(enemyCount: -5)
+            });
+
+            Assert.AreEqual(5, _spawner.TotalEnemyCount);
+        }
+
         private Unit NewUnit(Faction faction, int col, int row)
         {
             var go = new GameObject($"Unit_{faction}_{col}_{row}");

@@ -118,5 +118,24 @@ namespace SiegeBreaker.Gameplay.Tests
 
             Assert.IsFalse(_registry.IsCellOccupied(new GridCoord(1, 2), unit));
         }
+
+        [Test]
+        public void CountAlive_CountsAliveUnitsByTotalAndFaction()
+        {
+            var p1 = NewUnit(Faction.Player);
+            var p2 = NewUnit(Faction.Player);
+            var e1 = NewUnit(Faction.Enemy);
+            var e2 = NewUnit(Faction.Enemy);
+            _registry.Register(p1);
+            _registry.Register(p2);
+            _registry.Register(e1);
+            _registry.Register(e2);
+
+            e2.TakeDamage(999);
+
+            Assert.AreEqual(3, _registry.CountAlive());
+            Assert.AreEqual(2, _registry.CountAlive(Faction.Player));
+            Assert.AreEqual(1, _registry.CountAlive(Faction.Enemy));
+        }
     }
 }

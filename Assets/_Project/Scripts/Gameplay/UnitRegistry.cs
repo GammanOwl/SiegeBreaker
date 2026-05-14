@@ -70,6 +70,30 @@ namespace SiegeBreaker.Gameplay
             }
         }
 
+        public int CountAlive()
+        {
+            int count = 0;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var unit = _units[i];
+                if (unit != null && unit.IsAlive) count++;
+            }
+
+            return count;
+        }
+
+        public int CountAlive(Faction faction)
+        {
+            int count = 0;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var unit = _units[i];
+                if (unit != null && unit.IsAlive && unit.Faction == faction) count++;
+            }
+
+            return count;
+        }
+
         public bool IsCellOccupied(GridCoord cell, Unit ignoredUnit = null)
         {
             for (int i = 0; i < _units.Count; i++)

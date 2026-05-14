@@ -16,6 +16,7 @@ namespace SiegeBreaker.Gameplay
         private int _nextSpawnTick;
 
         public int SpawnedCount { get; private set; }
+        public int TotalEnemyCount { get; private set; }
         public bool IsComplete => _waveIndex >= _waves.Length;
 
         public void Configure(WaveDef[] waves, int fallbackLaneCount = 3, int fallbackEnemySpawnColumn = 2)
@@ -23,6 +24,7 @@ namespace SiegeBreaker.Gameplay
             _waves = waves ?? Array.Empty<WaveDef>();
             _fallbackLaneCount = Mathf.Max(1, fallbackLaneCount);
             _fallbackEnemySpawnColumn = fallbackEnemySpawnColumn;
+            RecalculateTotalEnemyCount();
             ResetProgress();
         }
 
@@ -54,6 +56,7 @@ namespace SiegeBreaker.Gameplay
 
         private void OnEnable()
         {
+            RecalculateTotalEnemyCount();
             ResetProgress();
             TickManager.Instance?.Register(this);
         }
@@ -69,6 +72,17 @@ namespace SiegeBreaker.Gameplay
             _spawnedInWave = 0;
             SpawnedCount = 0;
             _nextSpawnTick = _waves.Length > 0 ? SecondsToTicks(_waves[0].startDelaySeconds) : 0;
+        }
+
+        private void RecalculateTotalEnemyCount()
+        {
+            int total = 0;
+            for (int i = 0; i < _waves.Length; i++)
+            {
+                total += Mathf.Max(0, _waves[i].enemyCount);
+            }
+
+            TotalEnemyCount = total;
         }
 
         private bool TrySpawnEnemy(WaveDef wave)

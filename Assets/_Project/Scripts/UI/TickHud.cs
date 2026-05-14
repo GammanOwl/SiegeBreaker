@@ -1,3 +1,4 @@
+using SiegeBreaker.Data;
 using SiegeBreaker.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -5,12 +6,13 @@ using UnityEngine;
 namespace SiegeBreaker.UI
 {
     /// <summary>
-    /// M1 데모 HUD. TickManager의 TickNumber를 매 프레임 텍스트로 표시.
-    /// 단순 polling — 이벤트 기반은 M2+ 필요 시.
+    /// Runtime debug HUD for the early M1 loop.
     /// </summary>
     public class TickHud : MonoBehaviour, IScreen
     {
         [SerializeField] private TMP_Text _tickText;
+
+        private EnemyWaveSpawner _waveSpawner;
 
         private void Start()
         {
@@ -24,8 +26,52 @@ namespace SiegeBreaker.UI
         private void Update()
         {
             if (_tickText == null) return;
+
             int tick = TickManager.Instance != null ? TickManager.Instance.TickNumber : 0;
-            _tickText.text = $"Tick: {tick}";
+            var fortress = Fortress.Instance;
+            var registry = UnitRegistry.Instance;
+            if (_waveSpawner == null) _waveSpawner = Object.FindFirstObjectByType<EnemyWaveSpawner>();
+
+            _tickText.text = BuildText(
+                tick,
+                fortress != null ? fortress.CurrentHp : (int?)null,
+                fortress != null ? fortress.MaxHp : (int?)null,
+                registry != null ? registry.CountAlive() : (int?)null,
+                registry != null ? registry.CountAlive(Faction.Player) : (int?)null,
+                registry != null ? registry.CountAlive(Faction.Enemy) : (int?)null,
+                _waveSpawner != null ? _waveSpawner.SpawnedCount : (int?)null,
+                _waveSpawner != null ? _waveSpawner.TotalEnemyCount : (int?)null,
+                _waveSpawner != null ? _waveSpawner.IsComplete : (bool?)null);
+        }
+
+        public static string BuildText(
+            int tick,
+            int? fortressHp,
+            int? fortressMaxHp,
+            int? aliveTotal,
+            int? alivePlayers,
+            int? aliveEnemies,
+            int? spawnedEnemies,
+            int? totalEnemies,
+            bool? waveComplete)
+        {
+            string fortress = fortressHp.HasValue && fortressMaxHp.HasValue
+                ? $"{fortressHp.Value}/{fortressMaxHp.Value}"
+                : "-";
+            string total = aliveTotal.HasValue ? aliveTotal.Value.ToString() : "-";
+            string players = alivePlayers.HasValue ? alivePlayers.Value.ToString() : "-";
+            string enemies = aliveEnemies.HasValue ? aliveEnemies.Value.ToString() : "-";
+            string spawned = spawnedEnemies.HasValue && totalEnemies.HasValue
+                ? $"{spawnedEnemies.Value}/{totalEnemies.Value}"
+                : "-";
+            string wave = waveComplete.HasValue ? (waveComplete.Value ? "완료" : "진행") : "-";
+
+            return
+                $"Tick: {tick}\n" +
+                $"성채 HP: {fortress}\n" +
+                $"유닛: {total} (아군 {players} / 적 {enemies})\n" +
+                $"스폰: {spawned}\n" +
+                $"웨이브: {wave}";
         }
     }
 }
