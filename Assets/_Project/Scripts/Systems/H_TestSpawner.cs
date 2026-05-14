@@ -10,14 +10,14 @@ namespace SiegeBreaker.Systems
     /// </summary>
     public class H_TestSpawner : MonoBehaviour
     {
-        [SerializeField] private GridCoord _orcCell = new GridCoord(1, 1);
+        [SerializeField] private GridCoord _orcCell = new GridCoord(0, 1);
         [SerializeField]
         private WaveDef[] _enemyWaves =
         {
             new WaveDef
             {
                 startDelaySeconds = 0f,
-                enemyCount = 1,
+                enemyCount = 999,
                 spawnInterval = 1f,
                 laneSelection = LaneSelection.Specific,
                 laneIndex = 1
