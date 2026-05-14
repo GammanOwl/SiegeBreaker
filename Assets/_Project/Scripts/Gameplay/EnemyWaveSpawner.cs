@@ -11,6 +11,8 @@ namespace SiegeBreaker.Gameplay
         [SerializeField] private int _fallbackLaneCount = 3;
         [SerializeField] private int _fallbackEnemySpawnColumn = 2;
 
+        private UnitSpriteSet _enemySpriteSet;
+        private Color? _enemyTint;
         private int _waveIndex;
         private int _spawnedInWave;
         private int _nextSpawnTick;
@@ -19,11 +21,18 @@ namespace SiegeBreaker.Gameplay
         public int TotalEnemyCount { get; private set; }
         public bool IsComplete => _waveIndex >= _waves.Length;
 
-        public void Configure(WaveDef[] waves, int fallbackLaneCount = 3, int fallbackEnemySpawnColumn = 2)
+        public void Configure(
+            WaveDef[] waves,
+            int fallbackLaneCount = 3,
+            int fallbackEnemySpawnColumn = 2,
+            UnitSpriteSet enemySpriteSet = null,
+            Color? enemyTint = null)
         {
             _waves = waves ?? Array.Empty<WaveDef>();
             _fallbackLaneCount = Mathf.Max(1, fallbackLaneCount);
             _fallbackEnemySpawnColumn = fallbackEnemySpawnColumn;
+            _enemySpriteSet = enemySpriteSet;
+            _enemyTint = enemyTint;
             RecalculateTotalEnemyCount();
             ResetProgress();
         }
@@ -97,7 +106,7 @@ namespace SiegeBreaker.Gameplay
             var registry = UnitRegistry.Instance;
             if (registry != null && registry.IsCellOccupied(cell)) return false;
 
-            return UnitSpawner.SpawnEnemyFootman(cell) != null;
+            return UnitSpawner.SpawnEnemyFootman(cell, _enemySpriteSet, _enemyTint) != null;
         }
 
         private void AdvanceWave(int tickNumber)

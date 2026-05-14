@@ -12,6 +12,12 @@ namespace SiegeBreaker.Systems
     {
         [SerializeField] private GridCoord _orcCell = new GridCoord(0, 1);
         [SerializeField]
+        private bool _usePlayerSpriteForFootman = true;
+
+        [SerializeField]
+        private Color _footmanTint = new Color(1.0f, 0.55f, 0.55f, 1.0f);
+
+        [SerializeField]
         private WaveDef[] _enemyWaves =
         {
             new WaveDef
@@ -37,7 +43,10 @@ namespace SiegeBreaker.Systems
             }
 
             var enemyWaveSpawner = gameObject.AddComponent<EnemyWaveSpawner>();
-            enemyWaveSpawner.Configure(_enemyWaves);
+            enemyWaveSpawner.Configure(
+                _enemyWaves,
+                enemySpriteSet: _usePlayerSpriteForFootman ? orcData?.spriteSet : null,
+                enemyTint: _usePlayerSpriteForFootman ? _footmanTint : (Color?)null);
         }
     }
 }

@@ -37,10 +37,11 @@ namespace SiegeBreaker.Gameplay
                 stats.attackInterval,
                 data.spriteSet,
                 PlayerPulse(),
-                stats.moveSpeed);
+                stats.moveSpeed,
+                Color.white);
         }
 
-        public static Unit SpawnEnemyFootman(GridCoord cell)
+        public static Unit SpawnEnemyFootman(GridCoord cell, UnitSpriteSet spriteSet = null, Color? tint = null)
         {
             return BuildUnit(
                 "Footman",
@@ -50,9 +51,10 @@ namespace SiegeBreaker.Gameplay
                 EnemyDefs.Footman.Attack,
                 EnemyDefs.Footman.Range,
                 EnemyDefs.Footman.AttackIntervalSec,
-                spriteSet: null,
+                spriteSet: spriteSet,
                 fallbackColors: EnemyPulse(),
-                moveSpeed: EnemyDefs.Footman.MoveSpeed);
+                moveSpeed: EnemyDefs.Footman.MoveSpeed,
+                rendererColor: tint ?? Color.white);
         }
 
         private static Unit BuildUnit(
@@ -65,10 +67,12 @@ namespace SiegeBreaker.Gameplay
             float attackIntervalSec,
             UnitSpriteSet spriteSet,
             Color[] fallbackColors,
-            float moveSpeed)
+            float moveSpeed,
+            Color rendererColor)
         {
             var go = new GameObject(unitName);
             var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.color = rendererColor;
             var animator = go.AddComponent<UnitAnimator>();
             var unit = go.AddComponent<Unit>();
 
@@ -77,6 +81,7 @@ namespace SiegeBreaker.Gameplay
 
             animator.Configure(renderer, motionConfig, resolvedSpriteSet);
             animator.PlayMotion(MotionType.Idle);
+            animator.SetFacing(faction == Faction.Player);
 
             if (Board.Instance != null)
             {

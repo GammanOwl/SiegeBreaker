@@ -78,6 +78,26 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
+        public void Tick_WithEnemySpriteOverride_AppliesSharedSpriteTintAndFacing()
+        {
+            var spriteSet = MakeSpriteSet(16);
+            var tint = new Color(1f, 0.55f, 0.55f, 1f);
+            _spawner.Configure(
+                new[] { NewWave(enemyCount: 1, laneIndex: 1) },
+                enemySpriteSet: spriteSet,
+                enemyTint: tint);
+
+            _spawner.Tick(1);
+
+            var spawned = SingleAliveUnit();
+            var renderer = spawned.GetComponent<SpriteRenderer>();
+            Assert.IsNotNull(renderer);
+            Assert.AreSame(spriteSet.frames[0], renderer.sprite);
+            Assert.AreEqual(tint, renderer.color);
+            Assert.IsTrue(renderer.flipX);
+        }
+
+        [Test]
         public void Tick_SpawnIntervalNotElapsed_DoesNotSpawnNextEnemy()
         {
             _spawner.Configure(new[] { NewWave(enemyCount: 2, spawnInterval: 1f, laneIndex: 1) });
@@ -175,6 +195,18 @@ namespace SiegeBreaker.Gameplay.Tests
                 laneSelection = laneSelection,
                 laneIndex = laneIndex
             };
+        }
+
+        private static UnitSpriteSet MakeSpriteSet(int frameCount)
+        {
+            var set = ScriptableObject.CreateInstance<UnitSpriteSet>();
+            set.frames = new Sprite[frameCount];
+            for (int i = 0; i < frameCount; i++)
+            {
+                set.frames[i] = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero);
+            }
+
+            return set;
         }
 
         private int AliveUnitCount()
