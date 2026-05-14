@@ -145,13 +145,29 @@ namespace SiegeBreaker.Gameplay
 
             int stepCol = Faction == Faction.Enemy ? -1 : 1;
             var next = new GridCoord(Position.col + stepCol, Position.row);
-            if (Board.Instance != null && !Board.Instance.IsInBounds(next)) return;
+            if (Board.Instance != null && !Board.Instance.IsInBounds(next))
+            {
+                TryResolveBoardExit(next);
+                return;
+            }
+
             if (registry != null && registry.IsCellOccupied(next, this)) return;
 
             SetPosition(next);
             _animator?.SetFacing(stepCol >= 0);
             _animator?.PlayMotion(MotionType.Walk);
             _moveCooldownTicks = _moveCooldownMaxTicks;
+        }
+
+        private void TryResolveBoardExit(GridCoord next)
+        {
+            if (Faction != Faction.Enemy || next.col >= 0) return;
+
+            var fortress = Fortress.Instance;
+            if (fortress == null) return;
+
+            fortress.TakeDamage(_attack);
+            ExitBoard();
         }
 
         private void SetPosition(GridCoord cell)
@@ -161,6 +177,12 @@ namespace SiegeBreaker.Gameplay
             {
                 transform.position = Board.Instance.CellToWorld(cell);
             }
+        }
+
+        private void ExitBoard()
+        {
+            IsAlive = false;
+            _dyingTicksRemaining = 1;
         }
 
         private void Die()

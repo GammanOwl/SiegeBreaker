@@ -23,6 +23,11 @@ namespace SiegeBreaker.Gameplay.Tests
                 Object.DestroyImmediate(board.gameObject);
             }
 
+            foreach (var fortress in Object.FindObjectsByType<Fortress>(FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(fortress.gameObject);
+            }
+
             foreach (var registry in Object.FindObjectsByType<UnitRegistry>(FindObjectsSortMode.None))
             {
                 Object.DestroyImmediate(registry.gameObject);

@@ -10,6 +10,7 @@ namespace SiegeBreaker.Gameplay.Tests
     public class UnitTests
     {
         private GameObject _boardGo;
+        private GameObject _fortressGo;
         private GameObject _registryGo;
         private UnitRegistry _registry;
         private List<GameObject> _unitGos;
@@ -20,6 +21,11 @@ namespace SiegeBreaker.Gameplay.Tests
             foreach (var board in Object.FindObjectsByType<Board>(FindObjectsSortMode.None))
             {
                 Object.DestroyImmediate(board.gameObject);
+            }
+
+            foreach (var fortress in Object.FindObjectsByType<Fortress>(FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(fortress.gameObject);
             }
 
             foreach (var registry in Object.FindObjectsByType<UnitRegistry>(FindObjectsSortMode.None))
@@ -41,6 +47,7 @@ namespace SiegeBreaker.Gameplay.Tests
             }
 
             if (_boardGo != null) Object.DestroyImmediate(_boardGo);
+            if (_fortressGo != null) Object.DestroyImmediate(_fortressGo);
             Object.DestroyImmediate(_registryGo);
         }
 
@@ -48,6 +55,14 @@ namespace SiegeBreaker.Gameplay.Tests
         {
             _boardGo = new GameObject("TestBoard");
             return _boardGo.AddComponent<Board>();
+        }
+
+        private Fortress NewFortress(int maxHp = 100)
+        {
+            _fortressGo = new GameObject("TestFortress");
+            var fortress = _fortressGo.AddComponent<Fortress>();
+            fortress.Configure(maxHp);
+            return fortress;
         }
 
         private Unit NewUnit(
@@ -330,6 +345,34 @@ namespace SiegeBreaker.Gameplay.Tests
             mover.Tick(1);
 
             Assert.AreEqual(new GridCoord(0, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_EnemyAtLeftEdge_WithFortress_DamagesFortressAndExits()
+        {
+            NewBoard();
+            var fortress = NewFortress(maxHp: 100);
+            var mover = NewUnit(Faction.Enemy, 0, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(95, fortress.CurrentHp);
+            Assert.IsFalse(mover.IsAlive);
+            Assert.IsFalse(_registry.IsCellOccupied(new GridCoord(0, 1)));
+        }
+
+        [Test]
+        public void Tick_PlayerAtRightEdge_WithFortress_DoesNotDamageFortress()
+        {
+            NewBoard();
+            var fortress = NewFortress(maxHp: 100);
+            var mover = NewUnit(Faction.Player, 2, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(100, fortress.CurrentHp);
+            Assert.AreEqual(new GridCoord(2, 1), mover.Position);
+            Assert.IsTrue(mover.IsAlive);
         }
 
         [Test]
