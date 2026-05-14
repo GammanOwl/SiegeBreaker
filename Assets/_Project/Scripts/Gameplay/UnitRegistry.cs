@@ -10,7 +10,21 @@ namespace SiegeBreaker.Gameplay
     /// </summary>
     public class UnitRegistry : MonoBehaviour
     {
-        public static UnitRegistry Instance { get; private set; }
+        private static UnitRegistry _instance;
+
+        public static UnitRegistry Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = Object.FindFirstObjectByType<UnitRegistry>();
+                }
+
+                return _instance;
+            }
+            private set => _instance = value;
+        }
 
         private readonly List<Unit> _units = new();
 

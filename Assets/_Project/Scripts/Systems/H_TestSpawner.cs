@@ -11,7 +11,18 @@ namespace SiegeBreaker.Systems
     public class H_TestSpawner : MonoBehaviour
     {
         [SerializeField] private GridCoord _orcCell = new GridCoord(1, 1);
-        [SerializeField] private GridCoord _footmanCell = new GridCoord(2, 1);
+        [SerializeField]
+        private WaveDef[] _enemyWaves =
+        {
+            new WaveDef
+            {
+                startDelaySeconds = 0f,
+                enemyCount = 1,
+                spawnInterval = 1f,
+                laneSelection = LaneSelection.Specific,
+                laneIndex = 1
+            }
+        };
 
         private void Start()
         {
@@ -25,7 +36,8 @@ namespace SiegeBreaker.Systems
                 Debug.LogWarning("[H_TestSpawner] unit_orc_warrior was not found in the manifest.");
             }
 
-            UnitSpawner.SpawnEnemyFootman(_footmanCell);
+            var enemyWaveSpawner = gameObject.AddComponent<EnemyWaveSpawner>();
+            enemyWaveSpawner.Configure(_enemyWaves);
         }
     }
 }

@@ -84,6 +84,8 @@ namespace SiegeBreaker.Gameplay
             }
 
             unit.Initialize(faction, cell, hp, attack, range, attackIntervalSec, animator, moveSpeed);
+            UnitRegistry.Instance?.Register(unit);
+            TickManager.Instance?.Register(unit);
             return unit;
         }
 
