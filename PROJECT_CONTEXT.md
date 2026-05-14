@@ -238,25 +238,38 @@ public enum MotionType
 
 ## 12. 현재 작업 단계
 
-**단계**: 마일스톤 1 시작 전 셋업
+**단계**: M1 초기 게임플레이 세로 슬라이스 진행 중
 
 **완료된 작업**:
-- 기획 문서 (v1.3 슬림화 + 관리인 이동)
-- 시너지 시스템 v2 (7종족 마계)
-- 적 진영 설계 v1
-- 기술 스택 결정
+- Unity 프로젝트 기본 셋업, 폴더 구조, asmdef 분리
+- M1 데이터 레이어: Unit/Stage/Config ScriptableObject, CSV 임포터, DataManifest, DataBootstrap
+- 결정적 시뮬레이션 코어: 50ms TickManager, 시드 기반 GameRandom
+- 그리드/보드 시스템: 3×3 보드, 셀↔월드 좌표 변환
+- 타깃팅: 체비셰프 거리 기반 사거리/가까운 적 선택
+- 스프라이트 애니메이션: MotionConfig, UnitSpriteSet, UnitAnimator
+- 부트스트랩 흐름과 기본 UI 아키텍처
+- 전투 코어: HP, 공격, 쿨다운, 사망 처리
+- 유닛 라인 이동, 점유 차단, 적 웨이브 스폰
+- 성채 도착 피해, 패배 상태, 런타임 디버그 HUD
+- 임시 시각 검증: 풋맨이 오크 전사 스프라이트셋을 공유하고 색/방향으로 구분
+- 이동 보간: 셀 판정은 결정론적으로 유지하고 화면 이동은 부드럽게 처리
 
-**현재 작업**:
-- Unity 프로젝트 셋업
-- 폴더 구조 생성
-- 기본 파일 생성 (.gitignore, asmdef 등)
+**현재 기준 검증**:
+- 전체 EditMode 테스트 121/121 PASS
+- Gameplay EditMode 테스트 76/76 PASS
+- Game 씬 직접 Play 기준 전투 스모크 확인
 
-**다음 작업 (Claude Code에서)**:
-1. 폴더 구조 자동 생성
-2. asmdef 5개 자동 생성
-3. .gitignore, .gitattributes 작성
-4. PROJECT_CONTEXT.md 배치
-5. 데이터 구조 ScriptableObject 클래스 작성 시작
+**현재 작업 메모**:
+- 최신 진행상황 인수인계 문서: `docs/handoff/2026-05-15-m1-gameplay-slice-progress.md`
+- 최신 기능 커밋: `0a15fe7 feat(gameplay): smooth unit movement between cells`
+- 일부 untracked 메타/로컬 파일은 별도 정리 필요
+
+**다음 작업 후보**:
+1. Bootstrap → Game 전환 스모크 재확인
+2. 풋맨 임시 스프라이트 공유 세팅을 디버그 옵션/시각 정책으로 정리
+3. 승리 조건 또는 웨이브 완료 상태 추가
+4. 적 보병 하드코딩을 EnemyData 또는 별도 적 정의로 분리할지 설계
+5. 이동 보간과 공격 타이밍 사이의 그레이스 타임 적용 여부 검토
 
 ## 13. 마일스톤 계획
 
