@@ -9,7 +9,21 @@ namespace SiegeBreaker.Gameplay
     {
         public const int DefaultMaxTicksPerFrame = 4;
 
-        public static TickManager Instance { get; private set; }
+        private static TickManager _instance;
+
+        public static TickManager Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = Object.FindFirstObjectByType<TickManager>();
+                }
+
+                return _instance;
+            }
+            private set => _instance = value;
+        }
 
         public int TickNumber { get; private set; }
         public bool IsPaused { get; set; }

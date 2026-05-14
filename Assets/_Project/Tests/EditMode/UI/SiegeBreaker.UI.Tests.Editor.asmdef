@@ -3,6 +3,7 @@
     "rootNamespace": "SiegeBreaker.UI.Tests",
     "references": [
         "SiegeBreaker.UI",
+        "SiegeBreaker.Gameplay",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -41,7 +41,8 @@ namespace SiegeBreaker.UI
                 registry != null ? registry.CountAlive(Faction.Enemy) : (int?)null,
                 _waveSpawner != null ? _waveSpawner.SpawnedCount : (int?)null,
                 _waveSpawner != null ? _waveSpawner.TotalEnemyCount : (int?)null,
-                _waveSpawner != null ? _waveSpawner.IsComplete : (bool?)null);
+                _waveSpawner != null ? _waveSpawner.IsComplete : (bool?)null,
+                GameResultController.Instance != null ? GameResultController.Instance.State : (GameResultState?)null);
         }
 
         public static string BuildText(
@@ -53,7 +54,8 @@ namespace SiegeBreaker.UI
             int? aliveEnemies,
             int? spawnedEnemies,
             int? totalEnemies,
-            bool? waveComplete)
+            bool? waveComplete,
+            GameResultState? resultState)
         {
             string fortress = fortressHp.HasValue && fortressMaxHp.HasValue
                 ? $"{fortressHp.Value}/{fortressMaxHp.Value}"
@@ -65,13 +67,28 @@ namespace SiegeBreaker.UI
                 ? $"{spawnedEnemies.Value}/{totalEnemies.Value}"
                 : "-";
             string wave = waveComplete.HasValue ? (waveComplete.Value ? "완료" : "진행") : "-";
+            string result = FormatResult(resultState);
 
             return
                 $"Tick: {tick}\n" +
                 $"성채 HP: {fortress}\n" +
                 $"유닛: {total} (아군 {players} / 적 {enemies})\n" +
                 $"스폰: {spawned}\n" +
-                $"웨이브: {wave}";
+                $"웨이브: {wave}\n" +
+                $"결과: {result}";
+        }
+
+        private static string FormatResult(GameResultState? state)
+        {
+            if (!state.HasValue) return "-";
+
+            return state.Value switch
+            {
+                GameResultState.Running => "진행",
+                GameResultState.Victory => "승리",
+                GameResultState.Defeat => "패배",
+                _ => "-"
+            };
         }
     }
 }

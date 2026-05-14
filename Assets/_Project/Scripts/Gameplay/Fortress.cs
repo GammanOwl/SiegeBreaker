@@ -37,6 +37,10 @@ namespace SiegeBreaker.Gameplay
             if (amount <= 0 || IsBreached) return;
 
             CurrentHp = Mathf.Max(0, CurrentHp - amount);
+            if (IsBreached)
+            {
+                GameResultController.Instance?.DeclareDefeat();
+            }
         }
 
         private void Awake()
