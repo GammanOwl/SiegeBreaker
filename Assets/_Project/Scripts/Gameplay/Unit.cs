@@ -19,6 +19,7 @@ namespace SiegeBreaker.Gameplay
         private int _range;
         private int _attackCooldownMaxTicks;
         private int _moveCooldownMaxTicks;
+        private float _moveSecondsPerCell;
         private int _attackMotionMaxTicks;
         private int _dieMotionMaxTicks;
         private int _cooldownTicks;
@@ -27,10 +28,8 @@ namespace SiegeBreaker.Gameplay
         private int _dyingTicksRemaining;
         private UnitAnimator _animator;
         private bool _isVisualMoving;
-        private Vector3 _visualMoveFrom;
         private Vector3 _visualMoveTo;
-        private float _visualMoveElapsedSeconds;
-        private float _visualMoveDurationSeconds;
+        private float _visualMoveSpeedWorldPerSecond;
 
         public void Initialize(
             Faction faction,
@@ -53,8 +52,9 @@ namespace SiegeBreaker.Gameplay
 
             float tickSec = ResolveTickIntervalSeconds();
             _attackCooldownMaxTicks = Mathf.Max(1, Mathf.RoundToInt(attackIntervalSec / tickSec));
+            _moveSecondsPerCell = moveSpeed > 0f ? 1f / moveSpeed : 0f;
             _moveCooldownMaxTicks = moveSpeed > 0f
-                ? Mathf.Max(1, Mathf.RoundToInt(1f / moveSpeed / tickSec))
+                ? Mathf.Max(1, Mathf.RoundToInt(_moveSecondsPerCell / tickSec))
                 : 0;
             _attackMotionMaxTicks = ResolveMotionTicks(MotionType.Attack);
             _dieMotionMaxTicks = ResolveMotionTicks(MotionType.Die);
@@ -63,8 +63,7 @@ namespace SiegeBreaker.Gameplay
             _attackMotionTicks = 0;
             _dyingTicksRemaining = 0;
             _isVisualMoving = false;
-            _visualMoveElapsedSeconds = 0f;
-            _visualMoveDurationSeconds = 0f;
+            _visualMoveSpeedWorldPerSecond = 0f;
         }
 
         public void TakeDamage(int amount)
@@ -94,24 +93,31 @@ namespace SiegeBreaker.Gameplay
             if (target == null)
             {
                 TryAdvanceLane(registry);
+                RefreshMotionState();
                 return;
             }
 
             if (Position.ChebyshevDistanceTo(target.Position) > _range)
             {
                 TryAdvanceLane(registry);
+                RefreshMotionState();
                 return;
             }
 
-            if (_cooldownTicks > 0) return;
+            StopVisualMove();
+            if (_cooldownTicks > 0)
+            {
+                RefreshMotionState();
+                return;
+            }
 
             var victim = target as Unit;
             if (victim == null) return;
 
             victim.TakeDamage(_attack);
-            _animator?.PlayMotion(MotionType.Attack);
             _cooldownTicks = _attackCooldownMaxTicks;
             _attackMotionTicks = _attackMotionMaxTicks;
+            _animator?.PlayMotion(MotionType.Attack);
         }
 
         private void OnEnable()
@@ -149,7 +155,6 @@ namespace SiegeBreaker.Gameplay
             if (_attackMotionTicks <= 0) return;
 
             _attackMotionTicks--;
-            if (_attackMotionTicks == 0) _animator?.PlayMotion(MotionType.Idle);
         }
 
         private void TryAdvanceLane(UnitRegistry registry)
@@ -164,13 +169,84 @@ namespace SiegeBreaker.Gameplay
                 return;
             }
 
-            if (registry != null && registry.IsCellOccupied(next, this)) return;
+            if (registry != null && registry.IsCellOccupied(next, this))
+            {
+                var blocker = FindAliveUnitAt(next, registry);
+                if (blocker != null && blocker.Faction != Faction) return;
+            }
 
-            SetPosition(next, smoothVisual: true);
+            SetPosition(next, smoothVisual: true, ResolveLaneVisualDestination(next, stepCol, registry));
             _animator?.SetFacing(stepCol >= 0);
-            _animator?.PlayMotion(MotionType.Walk);
+            _animator?.PlayMotionIfChanged(MotionType.Walk);
             _moveCooldownTicks = _moveCooldownMaxTicks;
         }
+
+        private Unit FindAliveUnitAt(GridCoord cell, UnitRegistry registry)
+        {
+            if (registry == null) return null;
+
+            var units = registry.All;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var unit = units[i];
+                if (unit == null || unit == this || !unit.IsAlive) continue;
+                if (unit.Position.Equals(cell)) return unit;
+            }
+
+            return null;
+        }
+
+        private Vector3 ResolveLaneVisualDestination(GridCoord firstCell, int stepCol, UnitRegistry registry)
+        {
+            var board = Board.Instance;
+            if (board == null) return transform.position;
+
+            var destination = new GridCoord(stepCol > 0 ? board.Width - 1 : 0, firstCell.row);
+            destination = ClampDestinationBeforeUnits(firstCell, destination, stepCol, registry);
+
+            return board.CellToWorld(destination);
+        }
+
+        private GridCoord ClampDestinationBeforeUnits(GridCoord firstCell, GridCoord laneEnd, int stepCol, UnitRegistry registry)
+        {
+            if (registry == null) return laneEnd;
+
+            var destination = laneEnd;
+            var units = registry.All;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var unit = units[i];
+                if (unit == null || unit == this || !unit.IsAlive) continue;
+                if (unit.Faction == Faction) continue;
+                if (unit.Position.row != firstCell.row) continue;
+                if (!IsAhead(firstCell.col, unit.Position.col, stepCol)) continue;
+
+                int stopCol = unit.Position.col - stepCol * Mathf.Max(1, _range);
+                var stopCell = new GridCoord(stopCol, firstCell.row);
+                if (!IsAheadOrSame(firstCell.col, stopCell.col, stepCol)) continue;
+
+                if (IsCloserAlongLane(firstCell.col, stopCell.col, destination.col, stepCol))
+                {
+                    destination = stopCell;
+                }
+            }
+
+            while (true)
+            {
+                var board = Board.Instance;
+                if (board == null || board.IsInBounds(destination)) return destination;
+                destination = new GridCoord(destination.col - stepCol, destination.row);
+            }
+        }
+
+        private static bool IsAhead(int fromCol, int toCol, int stepCol) =>
+            (toCol - fromCol) * stepCol > 0;
+
+        private static bool IsAheadOrSame(int fromCol, int toCol, int stepCol) =>
+            (toCol - fromCol) * stepCol >= 0;
+
+        private static bool IsCloserAlongLane(int fromCol, int candidateCol, int currentCol, int stepCol) =>
+            (candidateCol - fromCol) * stepCol < (currentCol - fromCol) * stepCol;
 
         private void TryResolveBoardExit(GridCoord next)
         {
@@ -183,7 +259,7 @@ namespace SiegeBreaker.Gameplay
             ExitBoard();
         }
 
-        private void SetPosition(GridCoord cell, bool smoothVisual = false)
+        private void SetPosition(GridCoord cell, bool smoothVisual = false, Vector3? visualDestination = null)
         {
             Position = cell;
             var board = Board.Instance;
@@ -192,7 +268,7 @@ namespace SiegeBreaker.Gameplay
             var world = board.CellToWorld(cell);
             if (smoothVisual)
             {
-                BeginVisualMove(world);
+                BeginVisualMove(visualDestination ?? world);
             }
             else
             {
@@ -218,40 +294,50 @@ namespace SiegeBreaker.Gameplay
 
         private void BeginVisualMove(Vector3 destination)
         {
-            _visualMoveFrom = transform.position;
             _visualMoveTo = destination;
-            _visualMoveElapsedSeconds = 0f;
-            _visualMoveDurationSeconds = Mathf.Max(ResolveTickIntervalSeconds(), _moveCooldownMaxTicks * ResolveTickIntervalSeconds());
+            _visualMoveSpeedWorldPerSecond = ResolveVisualMoveSpeedWorldPerSecond();
             _isVisualMoving = true;
         }
 
         private void StopVisualMove()
         {
             _isVisualMoving = false;
-            _visualMoveElapsedSeconds = 0f;
-            _visualMoveDurationSeconds = 0f;
         }
 
         private void AdvanceVisualMove(float deltaSeconds)
         {
             if (!_isVisualMoving) return;
 
-            _visualMoveElapsedSeconds += Mathf.Max(0f, deltaSeconds);
-            float t = _visualMoveDurationSeconds > 0f
-                ? Mathf.Clamp01(_visualMoveElapsedSeconds / _visualMoveDurationSeconds)
-                : 1f;
-
-            float eased = t * t * (3f - 2f * t);
-            transform.position = Vector3.LerpUnclamped(_visualMoveFrom, _visualMoveTo, eased);
-
-            if (t < 1f) return;
+            float step = _visualMoveSpeedWorldPerSecond * Mathf.Max(0f, deltaSeconds);
+            transform.position = Vector3.MoveTowards(transform.position, _visualMoveTo, step);
+            if ((transform.position - _visualMoveTo).sqrMagnitude > 0.000001f) return;
 
             transform.position = _visualMoveTo;
             StopVisualMove();
-            if (_animator != null && _animator.CurrentMotion == MotionType.Walk)
+            RefreshMotionState();
+        }
+
+        private void RefreshMotionState()
+        {
+            if (_animator == null || !IsAlive) return;
+
+            if (_attackMotionTicks > 0)
             {
-                _animator.PlayMotion(MotionType.Idle);
+                _animator.PlayMotionIfChanged(MotionType.Attack);
+                return;
             }
+
+            _animator.PlayMotionIfChanged(_isVisualMoving ? MotionType.Walk : MotionType.Idle);
+        }
+
+        private float ResolveVisualMoveSpeedWorldPerSecond()
+        {
+            var board = Board.Instance;
+            float cellSize = board != null ? board.CellSize : 1f;
+            if (cellSize <= 0f) cellSize = 1f;
+            if (_moveSecondsPerCell <= 0f) return cellSize / ResolveTickIntervalSeconds();
+
+            return cellSize / _moveSecondsPerCell;
         }
 
         private int ResolveMotionTicks(MotionType motion)

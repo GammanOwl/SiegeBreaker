@@ -122,6 +122,22 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
+        public void PlayMotionIfChanged_SameMotion_PreservesCurrentFrame()
+        {
+            var cfg = MakeConfig(new MotionRange { type = MotionType.Walk, startFrame = 0, frameCount = 4, loop = true });
+            var set = MakeSpriteSet(4);
+            _animator.Configure(_renderer, cfg, set);
+            _animator.PlayMotion(MotionType.Walk);
+            _animator.Tick(1);
+            _animator.Tick(2);
+
+            _animator.PlayMotionIfChanged(MotionType.Walk);
+
+            Assert.AreEqual(2, _animator.CurrentFrameInMotion);
+            Assert.AreSame(set.frames[2], _renderer.sprite);
+        }
+
+        [Test]
         public void SetFacing_TogglesFlipX()
         {
             _animator.Configure(_renderer, null, null);

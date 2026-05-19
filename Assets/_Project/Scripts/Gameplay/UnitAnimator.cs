@@ -45,6 +45,13 @@ namespace SiegeBreaker.Gameplay
             UpdateSprite();
         }
 
+        public void PlayMotionIfChanged(MotionType motion)
+        {
+            if (CurrentMotion == motion) return;
+
+            PlayMotion(motion);
+        }
+
         /// <summary>방향 설정. faceRight=false → SpriteRenderer.flipX=true (좌우 반전).</summary>
         public void SetFacing(bool faceRight)
         {

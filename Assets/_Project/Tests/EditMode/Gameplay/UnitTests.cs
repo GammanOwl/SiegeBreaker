@@ -316,6 +316,51 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
+        public void Tick_WithBoard_NoTarget_VisualMoveContinuesPastNextCellTowardLaneEnd()
+        {
+            var board = NewBoard();
+            SetBoardSize(board, width: 5, height: 3);
+            var startCell = new GridCoord(2, 1);
+            var nextCell = new GridCoord(1, 1);
+            var laneEndCell = new GridCoord(0, 1);
+            var nextWorld = board.CellToWorld(nextCell);
+            var laneEndWorld = board.CellToWorld(laneEndCell);
+            var mover = NewUnit(Faction.Enemy, startCell.col, startCell.row, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(nextCell, mover.Position);
+
+            AdvanceVisualMove(mover, 1.0f);
+            AssertVectorApproximately(nextWorld, mover.transform.position);
+
+            AdvanceVisualMove(mover, 0.25f);
+            Assert.Less(mover.transform.position.x, nextWorld.x);
+            Assert.Greater(mover.transform.position.x, laneEndWorld.x);
+        }
+
+        [Test]
+        public void Tick_WithBoard_TargetAhead_VisualMoveStopsAtRangeBoundary()
+        {
+            var board = NewBoard();
+            SetBoardSize(board, width: 7, height: 3);
+            var startCell = new GridCoord(6, 1);
+            var nextCell = new GridCoord(5, 1);
+            var rangeBoundaryCell = new GridCoord(1, 1);
+            var rangeBoundaryWorld = board.CellToWorld(rangeBoundaryCell);
+            var mover = NewUnit(Faction.Enemy, startCell.col, startCell.row, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Player, 0, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(nextCell, mover.Position);
+
+            AdvanceVisualMove(mover, 5.0f);
+
+            AssertVectorApproximately(rangeBoundaryWorld, mover.transform.position);
+        }
+
+        [Test]
         public void Tick_TargetOutOfRange_PreservesRow()
         {
             var mover = NewUnit(Faction.Enemy, 3, 2, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
@@ -410,10 +455,21 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
-        public void Tick_NextCellOccupied_DoesNotMove()
+        public void Tick_NextCellOccupiedByAlly_DoesNotBlockMovement()
         {
             var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
             NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+
+            mover.Tick(1);
+
+            Assert.AreEqual(new GridCoord(1, 1), mover.Position);
+        }
+
+        [Test]
+        public void Tick_NextCellOccupiedByEnemy_DoesNotMoveWhenOutOfRange()
+        {
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 0, intervalSec: 1.2f, moveSpeed: 1.0f);
+            NewUnit(Faction.Player, 1, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
 
             mover.Tick(1);
 
@@ -421,10 +477,10 @@ namespace SiegeBreaker.Gameplay.Tests
         }
 
         [Test]
-        public void Tick_NextCellOccupied_DoesNotConsumeMoveCooldown()
+        public void Tick_NextCellOccupiedByEnemy_DoesNotConsumeMoveCooldown()
         {
-            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
-            var blocker = NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+            var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 0, intervalSec: 1.2f, moveSpeed: 1.0f);
+            var blocker = NewUnit(Faction.Player, 1, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
 
             mover.Tick(1);
             blocker.TakeDamage(999);
@@ -437,7 +493,7 @@ namespace SiegeBreaker.Gameplay.Tests
         public void Tick_DeadUnitInNextCell_DoesNotBlockMovement()
         {
             var mover = NewUnit(Faction.Enemy, 2, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f, moveSpeed: 1.0f);
-            var blocker = NewUnit(Faction.Enemy, 1, 1, hp: 40, attack: 5, range: 1, intervalSec: 1.2f);
+            var blocker = NewUnit(Faction.Player, 1, 1, hp: 100, attack: 15, range: 1, intervalSec: 1.0f);
             blocker.TakeDamage(999);
 
             mover.Tick(1);
@@ -457,6 +513,12 @@ namespace SiegeBreaker.Gameplay.Tests
             Assert.AreEqual(expected.x, actual.x, 0.0001f);
             Assert.AreEqual(expected.y, actual.y, 0.0001f);
             Assert.AreEqual(expected.z, actual.z, 0.0001f);
+        }
+
+        private static void SetBoardSize(Board board, int width, int height)
+        {
+            typeof(Board).GetField("_width", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(board, width);
+            typeof(Board).GetField("_height", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(board, height);
         }
     }
 }
